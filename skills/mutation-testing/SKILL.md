@@ -16,7 +16,7 @@ Find a behavior the current tests would let break. Show the evidence for a speci
 
 ## Run a controlled comparison
 
-1. Prefer the project's configured mutation runner. Check its isolation, test selection and cache semantics. For a small, self-contained example, [the probe instructions](references/probe.md) describe a bundled helper that makes one exact substitution and runs a test command on fresh copies. Otherwise use a disposable copy of the relevant snapshot.
+1. Prefer the project's configured mutation runner. Check its isolation, test selection and cache semantics. For a manual mutation, use [the single-edit probe](references/probe.md) for a few self-contained files or [the isolated Vitest example](references/vitest.md) for JavaScript or TypeScript projects that need the workspace dependency tree. Otherwise use a disposable copy of the relevant snapshot.
 2. Preserve staged, unstaged and relevant untracked work. Keep injected changes out of the working checkout. Use trusted local commands and fixtures. Check that imports, build outputs and database paths stay inside the experiment. Avoid live services, credentials and production data. If execution cannot be isolated, give a proposed experiment and the limitation.
 3. Establish a passing baseline with relevant tests actually collected and run. Investigate empty selections, skips that remove the target, failures or instability before drawing conclusions. Match the environment and test selection across runs.
 4. Change one production decision per trial. Keep the tests and fixtures fixed. Examples include moving a cutoff by one unit, omitting a required side effect, or using an account key where an event ID is required. Record the exact edit. Check that the tested artifact really includes it.

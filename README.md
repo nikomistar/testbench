@@ -29,6 +29,8 @@ test. Keep the production code unchanged and show the failing assertion.
 
 The skill uses the project's runner when available. Its optional [single-edit helper](skills/mutation-testing/references/probe.md) needs Python 3.9+ and trusted, self-contained test commands. It works on temporary copies of selected files. Those copies isolate edits, but commands still inherit host access.
 
+For a larger JavaScript or TypeScript project, follow the [worked Vitest example](skills/mutation-testing/references/vitest.md). It runs one test file in an npm workspace with fresh dependencies and isolated caches while keeping local `.env` files out of the copy.
+
 ## See the difference
 
 A shipping rule makes delivery free from 5,000 cents. Changing `>=` to `>` charges customers at exactly the cutoff. Two tests execute every line of the function body while missing that mistake.

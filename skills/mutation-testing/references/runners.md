@@ -10,6 +10,8 @@ Inspect the project's scripts, lockfile and runner version. Use an existing fast
 | C# | [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/configuration/) with `dotnet stryker --mutate "**/ShippingFee.cs"` | Run from the relevant test project and verify the source glob. |
 | Rust | [cargo-mutants](https://mutants.rs/in-diff.html) with `cargo mutants --in-diff changes.diff` | Generate the diff against the agreed base. Inspect any pending edits and untracked files separately. |
 
+If a JavaScript project uses Vitest without Stryker, try [one isolated Vitest mutation](vitest.md) before adding a new dependency.
+
 ## Three independent choices
 
 1. **Where to mutate.** A PR diff reduces scope. Test-only edits, dependency upgrades and shared fixtures can change protection for code outside the diff. Fall back to the affected package when mapping is uncertain.

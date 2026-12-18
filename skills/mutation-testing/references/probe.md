@@ -4,7 +4,11 @@ Use this fallback for a small self-contained set of files when Python 3.9+ is av
 
 **Isolation boundary.** Disposable file copies do not sandbox code. Commands inherit environment variables and host access. Review the code and command first. Use local fixtures, no secrets and no network or live services. Avoid absolute project paths, editable installs, inherited module paths, shared caches, watchers and detached workers. If a project needs a full dependency tree, prefer its configured runner in an isolated environment.
 
-## Example
+## When the test needs a JavaScript workspace
+
+If Vitest needs a root config, path aliases or sibling packages, follow [the worked Vitest example](vitest.md). It copies current sources without `.env*` files, installs locked dependencies inside the copy and isolates npm, Vite and test caches. It shows the exact failure and replay for one boundary edit.
+
+## Small Python example
 
 Run from the target package. Replace `$SKILL_DIR` with the installed skill directory, and substitute real files and the trusted command for that project. Add `--include` once for each required file. Directories, parent traversal and symlinks are rejected.
 
