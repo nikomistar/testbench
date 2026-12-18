@@ -1,0 +1,4 @@
+interface:
+  display_name: "Contract Testing"
+  short_description: "Verify a consumer and provider against one agreement"
+  default_prompt: "Use $contract-testing to check one changed interface against its documented contract offline and report which side you verified."

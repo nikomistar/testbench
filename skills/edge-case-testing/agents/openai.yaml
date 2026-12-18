@@ -1,0 +1,4 @@
+interface:
+  display_name: "Edge Case Testing"
+  short_description: "Check risky boundaries and combinations of inputs"
+  default_prompt: "Use $edge-case-testing to find the riskiest boundary in this change, check nearby values and add any missing focused tests."

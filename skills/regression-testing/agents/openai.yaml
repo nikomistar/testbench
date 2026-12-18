@@ -1,0 +1,4 @@
+interface:
+  display_name: "Regression Testing"
+  short_description: "Reproduce a known bug and verify its fix"
+  default_prompt: "Use $regression-testing to turn the bug fixed in this diff into a regression test and verify it against the broken and fixed versions."

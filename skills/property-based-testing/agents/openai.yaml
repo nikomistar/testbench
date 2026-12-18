@@ -1,0 +1,4 @@
+interface:
+  display_name: "Property-Based Testing"
+  short_description: "Generate examples and shrink failing cases"
+  default_prompt: "Use $property-based-testing to test a documented invariant in this package with varied inputs and show how to reproduce any failure."

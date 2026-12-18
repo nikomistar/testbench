@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Quality Audit"
+  short_description: "Find important failures the current tests could miss"
+  default_prompt: "Use $test-quality-audit to review the tests for this change, rank the most consequential gaps and suggest precise assertions without editing files."
