@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mutation Testing"
+  short_description: "Check which behavior changes the tests actually catch"
+  default_prompt: "Use $mutation-testing to check the highest-risk rule in this diff and show which test detects a plausible regression."
