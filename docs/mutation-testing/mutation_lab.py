@@ -42,7 +42,9 @@ def mutate(edit):
 
 
 BASIC = ("test_guest_pays", "test_large_guest")
-FOCUSED = BASIC + ("test_below", "test_at", "test_member")
+# Keep the same two inputs while replacing only the fee assertion.
+EXACT = ("test_guest_exact", "test_large_guest")
+FOCUSED = EXACT + ("test_below", "test_at", "test_member")
 EXTENDED = FOCUSED + ("test_small_member",)
 
 
@@ -55,6 +57,9 @@ def run(source, names):
     class ShippingTests(unittest.TestCase):
         def test_guest_pays(self):
             self.assertGreater(fee(2500, False), 0)
+
+        def test_guest_exact(self):
+            self.assertEqual(fee(2500, False), 499)
 
         def test_large_guest(self):
             self.assertEqual(fee(6000, False), 0)
@@ -167,6 +172,7 @@ def receipt_experiment():
 
 def experiment():
     first = compare(BASIC, MUTATIONS)
+    exact = compare(EXACT, MUTATIONS)
     second = compare(FOCUSED, MUTATIONS)
     extra = compare(FOCUSED, EXTRA)
     extended = compare(EXTENDED, EXTRA)
@@ -174,7 +180,7 @@ def experiment():
     mistaken = ("test_copied_expectation",)
     return {
         "receipts": receipt_experiment(),
-        "initial": first, "improved": second,
+        "initial": first, "assertion_only": exact, "improved": second,
         "challenge_before": extra, "challenge_after": extended,
         "copied_expectation": {
             "buggy_original": run(mutate(MUTATIONS["A"]), mistaken)["failures"],
@@ -194,7 +200,7 @@ def main():
         print(json.dumps(data, indent=2))
         return
     print("Shipping fee | cents | members free | guests free from 5000, otherwise 499")
-    for key in ("initial", "improved", "challenge_before", "challenge_after"):
+    for key in ("initial", "assertion_only", "improved", "challenge_before", "challenge_after"):
         item = data[key]
         base = item["baseline"]
         print(f"\n{key} | {len(item['tests'])} tests | baseline passed | "
@@ -204,7 +210,7 @@ def main():
             if args.details:
                 for test, reason in m["failures"].items():
                     print(f"       {test}: {reason}")
-        if key in ("initial", "improved"):
+        if key in ("initial", "assertion_only", "improved"):
             print(f"  Killed {item['killed']}/{len(item['mutants'])} selected mutants")
     print("\nG adds a minimum for members. H is equivalent on the integer domain.")
     print("Both challenges are outside the original six.")

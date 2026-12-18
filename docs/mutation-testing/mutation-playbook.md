@@ -2,7 +2,7 @@
 
 Use the first prompt on a pull request that changes a rule people rely on. Replace the bracketed inputs. When a requirement is missing, record the uncertainty. An observation from the current implementation alone cannot establish what the user should get.
 
-**Try the example first.** Run `python3 mutation_lab.py --details` with Python 3.9 or later. The lab only runs its built-in example and needs no packages. Use `--json` for test names, assertions and results. The initial tests catch 2 of 6 selected changes. Three more checks bring that to 6 of 6. A separate member minimum still slips through until the suite checks a smaller order. A second example shows why repeated requests need checks on outgoing receipts, even if every status is correct.
+**Try the example first.** Run `python3 mutation_lab.py --details` with Python 3.9 or later. The lab runs its built-in examples with the Python standard library. Use `--json` for test names, assertions and results. The initial tests catch 2 of 6 hand-picked changes. Checking the exact fee with the same inputs raises the count to 3 of 6. Adding two boundary inputs and one member order brings it to 6 of 6. All three suites execute all three body lines. A separate member minimum still slips through until the suite checks a smaller order. A second example shows why repeated requests need checks on outgoing receipts, even if every status is correct.
 
 ## Quick start for a single change
 
@@ -11,17 +11,32 @@ Review [diff] against [requirement or approved example]. Pick the most
 consequential changed rule. Derive a valid input and its expected result
 from that source. If the rule is ambiguous, flag the decision for its owner.
 
-Run the relevant tests on the unchanged snapshot. Stop on failure, flakiness
-or zero tests. In a disposable copy, change one production decision that
-would violate the rule. Leave the tests fixed. Run them and show the result.
+Use a disposable copy of the current snapshot, including pending changes.
+Run the relevant tests. Stop on failure, flakiness or zero tests. Change one
+production decision. Keep tests fixed, run them and verify the edit loads.
 Do not touch the live checkout, external services, secrets or real data.
 
-If the mutation survives, add one public-behavior test in the copy. Show it
+If a valid input exposes a missed change, add a test in the copy. Show it
 passing on the original, failing on the mutant for the predicted reason,
 and passing after restoration. Report the exact commands, test name, input,
 expected and actual outcomes, and a tests-only patch for review. Treat runner
 errors and timeouts as inconclusive. Report any step you could not execute.
 ```
+
+## Starting with Testbench
+
+To reproduce the example from the Testbench repository root, run the lab locally.
+
+```sh
+# From the Testbench checkout, reproduce the built-in example
+python3 docs/mutation-testing/mutation_lab.py --details
+```
+
+With the [mutation-testing skill](https://github.com/nikomistar/testbench/tree/main/skills/mutation-testing) installed, try this request in a project with a shipping rule.
+
+> Use `$mutation-testing` on the shipping calculation in my diff. Shipping is free for guests spending at least $50. In a disposable copy, try excluding the exact cutoff. Show which test catches the change. If the suite misses it, propose a test that passes before the edit, fails on the altered code, then passes after restoration. Leave the checkout unchanged.
+
+A disposable copy isolates source edits. The test command still inherits host access. Use trusted commands, local fixtures and an environment without secrets. Check that imports resolve to the experimental copy. If the original fails the independent example, report a possible product defect before adding a regression expectation.
 
 ## Five prompts for a recurring workflow
 
@@ -46,13 +61,13 @@ Use [scope], [test command] and a five-minute limit. Preserve pending edits.
 Work in a disposable copy of the exact snapshot, with local fixtures and no
 live services, credentials or deployments. Stop if isolation is unavailable.
 Record the revision, pending diff, tool version, options and test count.
-Run the original twice. Stop if either run fails, differs or finds no tests.
+Check a stable passing baseline with relevant tests actually running.
 
-Use the configured runner or try up to five reviewed edits, one at a time.
-Start each edit from the same original. Keep tests fixed. Capture the diff,
-test selection, duration, failing test and assertion, or the survivor.
-Separate uncovered code, invalid runs, timeouts and unrun cases. Discard
-the copy after saving evidence. Check the original files are unchanged.
+Use the configured runner or try up to three edits, one at a time. Keep
+tests fixed. Confirm each edit loads and rerun the original after each trial.
+Record the diff, command, duration and failing assertion or survivor. Flag
+empty runs, errors, timeouts and unstable replays as inconclusive. Report
+uncovered and unrun cases separately. Verify the checkout is unchanged.
 ```
 
 ### 3. Turn a survivor into a test

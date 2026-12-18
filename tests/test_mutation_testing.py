@@ -137,6 +137,20 @@ sys.exit(2 if marker.exists() else 0)
 
 
 class LabTests(unittest.TestCase):
+    def test_one_stronger_assertion_detects_only_the_price_increase(self):
+        data = json.loads(subprocess.check_output([sys.executable, "-B", str(LAB), "--json"]))
+        before, after = data["initial"], data["assertion_only"]
+        self.assertEqual(before["baseline"], after["baseline"])
+        self.assertEqual(after["baseline"]["body_lines"], [2, 3, 4])
+        self.assertEqual(after["baseline"]["return_paths"], 2)
+        self.assertEqual(len(after["tests"]), 2)
+        self.assertEqual(after["killed"], 3)
+        changed = {k for k, m in after["mutants"].items()
+                   if m["status"] != before["mutants"][k]["status"]}
+        self.assertEqual(changed, {"D"})
+        self.assertEqual(after["mutants"]["D"]["failures"],
+                         {"test_guest_exact": "AssertionError: 599 != 499"})
+
     def test_observable_results(self):
         report = json.loads(subprocess.check_output([sys.executable, "-B", str(LAB), "--json"]))
         self.assertEqual(report["initial"]["baseline"], report["improved"]["baseline"])

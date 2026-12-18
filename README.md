@@ -35,10 +35,11 @@ A shipping rule makes delivery free from 5,000 cents. Changing `>=` to `>` charg
 
 | Shipping example | Body lines reached | Selected mutations detected |
 | --- | ---: | ---: |
-| Two original tests | 3/3 | 2/6 |
-| Three additional checks | 3/3 | 6/6 |
+| Two guest orders at \$25 and \$60 | 3/3 | 2/6 |
+| Same two orders, exact fee at \$25 | 3/3 | 3/6 |
+| Add two cutoff tests and one member order | 3/3 | 6/6 |
 
-An extra fault outside the six still slips through. Run the [example](docs/mutation-testing/mutation_lab.py) to see why. It also shows how checking only the return status can miss duplicate receipts.
+At \$25, checking that the fee equals \$4.99 catches a \$1 overcharge that a positive-fee check accepts. No new input was needed. After adding the three cases, an extra fault outside the six still slips through. Run the [example](docs/mutation-testing/mutation_lab.py) to see why. It also shows how checking only the return status can miss duplicate receipts.
 
 ```sh
 python3 docs/mutation-testing/mutation_lab.py --details
