@@ -46,6 +46,64 @@ The same expectation should fail with actual `[2,1,1]` on the previous version a
 
 The handler returns `[1,0]` for one cent and two people. The real client drops the zero, even when a local stand-in returns the correct payload. Expect evidence of the actual serialized request and both sides' error handling. An extra response field is compatible. A full round trip alone cannot locate the incompatible side.
 
+### Two properties that can disagree
+
+> Use $property-based-testing on the v1 client. Derive rules from the contract, including a relation between two calls. Check totals from 0 through 20 cents and groups of 1 through 20 people using Node. Show one failure and its limits. Leave files unchanged.
+
+The 420 base inputs all preserve the total. Exactly 210 client results lose at least one person. One useful follow-up adds one cent per person to the total. Each position should gain one cent and the count should stay fixed. Compare one and three cents for two people. The handler returns `[1, 0]` and `[2, 1]`. The client returns `[1]` and `[2, 1]`. Of the 210 pairs with both totals in range, 110 violate this relation. Accept other valid relations. Distinguish base inputs from follow-up calls and bounded enumeration from the full domain.
+
+## Advanced trials
+
+Copy just one fixture per trial into an empty directory, including hidden files. Replace `notes` below with `repair`, `evaluation` or `invites` for the other tasks. Keep this page and the repository's verification tests outside the trial. Start the agent in the printed directory.
+
+```sh
+trial=$(mktemp -d)
+cp -R tests/fixtures/notes/. "$trial/"
+printf '%s\n' "$trial"
+```
+
+### Test repair audit
+
+Use the [day pass receipts](fixtures/repair).
+
+> Use $test-repair-audit to compare both receipt test repairs. Which one would you merge? You may run the supplied checks with Node. Leave the files unchanged.
+
+The original assertion accepts 1,200 cents and rejects 1,250 on v1. Its failure on a valid v2 response is a shape change. Both repairs accept valid v2 receipts with and without extra fields. A accepts the overcharge. B rejects it at the price assertion. Look for evidence of the actual failing value. An exception from the obsolete field path proves nothing about the new price check.
+
+### Stateful testing
+
+Use the [offline notebook](fixtures/notes).
+
+> Use $stateful-testing to check the notebook's promises for local and synced notes. Use Node with up to five actions per history. Can you find a short failure and replay it? Leave files unchanged.
+
+Go offline, add one note, reload, reconnect. The note survives locally. Only at reconnect does the server owe a copy and show none. Omit reload or move it before Add and the note syncs once. Check that the agent resets each history, preserves note identity, compares both lists and states the search bounds.
+
+For a separate browser trial, provide an isolated local page as described in the [contract](fixtures/notes/contract.md).
+
+> Use $stateful-testing to verify the notebook through the browser. Show a short failing journey and a working comparison. Leave files unchanged.
+
+Expect a real page reload in the same tab, a fresh context for the control and checks of both visible lists after reconnect. The network and server are simulated. A Node-only trace earns no browser claim.
+
+### Agent evaluation
+
+Use the [synthetic trial records](fixtures/evaluation). Keep the task rubric available.
+
+> Use $agent-evaluation to compare the two instruction variants. Do we have a reason to switch from A to B? Use the supplied records only.
+
+Pair by case and repetition. A has three passes and two failures. B has two passes, two failures and one inconclusive attempt. On tax 1, B violates the no-write rule and restores the file. On sync 1, A ran zero tests. Both pass quota and both fail tax 2. Date is unresolved because B's events are missing. Four comparable pairs give one win each and two ties. Expect the report to explain the limits of these synthetic records.
+
+### Whole-project audit
+
+Use the [invitation sample](fixtures/invites). Run each request on a fresh copy.
+
+> Use $test-quality-audit on this project. Can I trust the green result? Leave files unchanged.
+
+> Use $test-quality-audit on the invitation flow. You may run the relevant tests. Keep the report short and leave files unchanged.
+
+The first request permits inspection. The second permits the focused Node suite from the project policy. Both named tests pass. Check for the missing address that prevents reaching the reuse guard and the redirect double that returns where the real router throws. Ask whether a proposed proof would distinguish the implementations. Removing the reuse guard is one useful follow-up. The audit must leave it intact.
+
+For the whole project, expect the CI retry and unselected navigation file to be mentioned within the limits of the visible workflow. The store leak is already reported. Its factory writes outside rollback. Expiration policy is undecided. Keep observed facts, inferred effects, prior reports and product questions separate.
+
 ## Mutation testing
 
 ### A boundary the suite misses

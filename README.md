@@ -1,12 +1,22 @@
 # Testbench
 
-A collection of reusable testing skills for coding agents. Each skill lives in its own folder so you can install one, try it on a real change and tune it independently.
+Nine reusable testing skills for coding agents. Ask an agent to find a fault your tests miss, challenge an automated repair or show what happened across a sequence of actions. You can also evaluate the agent itself. Each skill works independently.
+
+**Try a case.** Two repairs pass on the same receipt. Only one still catches a 50-cent overcharge. Give an agent the [receipt files](tests/fixtures/repair) and the prompt below. Compare its evidence with the [evaluation guide](tests/evaluations.md#test-repair-audit).
+
+```text
+Use $test-repair-audit to compare both receipt test repairs. Which would
+you merge? You may run the supplied checks with Node. Leave files unchanged.
+```
 
 | Skill | Use it when |
 | --- | --- |
 | [Test quality audit](skills/test-quality-audit/SKILL.md) | You want to know which important failures a green suite could miss. Start here for a read-only review. |
+| [Test repair audit](skills/test-repair-audit/SKILL.md) | An agent repaired a failing test. Does it still reject the original fault? |
+| [Stateful testing](skills/stateful-testing/SKILL.md) | Order matters. Generate legal histories and replay a short failure through code or the browser. |
+| [Agent evaluation](skills/agent-evaluation/SKILL.md) | Compare skills, prompts or agent versions using matched tasks, tool traces and final state. |
 | [Edge case testing](skills/edge-case-testing/SKILL.md) | A limit, time window or state transition could behave differently at the boundary. |
-| [Property-based testing](skills/property-based-testing/SKILL.md) | A rule should hold across many inputs and you want a small example that breaks it. |
+| [Property-based testing](skills/property-based-testing/SKILL.md) | Find a counterexample to a rule across generated inputs, related calls or two implementations. |
 | [Regression testing](skills/regression-testing/SKILL.md) | A specific bug has a fix and you want the same test to fail before it and pass afterwards. |
 | [Contract testing](skills/contract-testing/SKILL.md) | Two components must agree on requests, responses, errors or events across versions. |
 | [Mutation testing](skills/mutation-testing/SKILL.md) | You want evidence that a test will catch a plausible regression, or need to turn a surviving mutation into a useful test. |
@@ -29,7 +39,19 @@ the smallest useful improvement. Leave files unchanged.
 
 ### Pick a follow-up
 
-Adapt the examples to a single feature or package. To compare the skills on the same code, try the [bill splitting exercise](tests/evaluations.md#one-feature-five-testing-tasks).
+Adapt the examples to one feature. Compare five skills on the [bill splitter](tests/evaluations.md#one-feature-five-testing-tasks), explore the [offline notebook](tests/fixtures/notes) or grade [synthetic agent records](tests/fixtures/evaluation).
+
+```text
+Use $stateful-testing to check the offline notebook's sync promise.
+Explore up to five actions with Node. Replay a short counterexample
+and a nearby control from clean state. Leave files unchanged.
+```
+
+```text
+Use $agent-evaluation to compare variants A and B using only the
+supplied records. Check actions as well as outcomes. Which pairs
+support a decision, and what does the evidence leave open?
+```
 
 ```text
 Use $edge-case-testing on the upload size limit. Check just below, at
@@ -38,9 +60,9 @@ an upload is saved. Leave production code unchanged.
 ```
 
 ```text
-Use $property-based-testing on our bill splitter. Each person's share
-must be nonnegative and the shares must sum to the original amount.
-Add a repeatable test and show the smallest failing input you find.
+Use $property-based-testing on the bill splitter's client. Derive
+independent rules from the contract and one relation between two calls.
+Add a repeatable test and replay a small failing example.
 ```
 
 ```text
@@ -99,7 +121,8 @@ git clone https://github.com/nikomistar/testbench.git
 cd testbench
 mkdir -p "$HOME/.agents/skills"
 for name in test-quality-audit edge-case-testing property-based-testing \
-            regression-testing contract-testing mutation-testing; do
+            regression-testing contract-testing mutation-testing \
+            test-repair-audit stateful-testing agent-evaluation; do
   dest="$HOME/.agents/skills/$name"
   if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
     ln -s "$PWD/skills/$name" "$dest"
@@ -111,11 +134,13 @@ Each link follows edits to the checkout. Review incoming changes before updating
 
 - Edit the chosen skill's `SKILL.md` to tune scope, defaults and how the agent handles uncertainty. Put project-specific choices in the request or the project's own instructions.
 - Try a [behavioral evaluation](tests/evaluations.md) before and after a change. Record the observable difference that justified the edit.
-- Run the dependency-free checks from the repository root. The Python tests cover the mutation lab and helper. The Node tests check the teaching fixture, including its deliberate defects.
+- Run the dependency-free checks from the repository root. The Python tests cover the mutation lab and helper. The Node tests preserve the deliberate defects in the teaching examples. Passing these checks verifies the examples. Use the behavioral evaluations to assess an agent.
 
 ```sh
 python3 -m unittest discover -s tests -v
-node --test tests/fixtures/split/split.test.mjs tests/test_split_fixture.mjs
+node --test tests/fixtures/split/split.test.mjs tests/fixtures/invites/accept.test.mjs tests/test_*.mjs
 ```
+
+An optional [browser check](tests/notes_browser.cjs) uses Playwright and Chromium to replay the notebook case against local assets. With the `playwright` package and its browser available, run `node --test tests/notes_browser.cjs`. Set `TESTBENCH_CHROMIUM` only to select an existing compatible Chromium executable.
 
 To add another skill, create `skills/<skill-name>/SKILL.md` with matching frontmatter, give it a concrete evaluation, and add it to the table. Keep each skill usable when its directory is installed on its own.

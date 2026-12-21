@@ -14,6 +14,8 @@ Find a behavior the current tests would let break. Show the evidence for a speci
 - Name the rule, its independent source, a valid input and the expected observable result. Use acceptance criteria, a documented invariant, an approved example or an earlier defect. If only the implementation defines the expected value, label the assumption. Do not turn a disputed result into a regression assertion.
 - Honor the requested scope and budget. For an open-ended first pass, try one to three distinct faults in one package within about five minutes. Prefer different failure modes over many edits to the same expression.
 
+For AI-generated tests, ask which two plausible interpretations of the feature would pass the current examples but disagree for a real user. Predict the distinguishing outcome before editing. A domain mistake such as deduplicating by buyer instead of by order may be more revealing than changing an operator. Keep a different fault in reserve when assessing whether the new test generalizes.
+
 ## Run a controlled comparison
 
 1. Prefer the project's configured mutation runner. Check its isolation, test selection and cache semantics. For a manual mutation, use [the single-edit probe](references/probe.md) for a few self-contained files or [the isolated Vitest example](references/vitest.md) for JavaScript or TypeScript projects that need the workspace dependency tree. Otherwise use a disposable copy of the relevant snapshot.

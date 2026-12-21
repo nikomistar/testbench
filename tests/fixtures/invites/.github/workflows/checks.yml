@@ -1,0 +1,8 @@
+name: Invitation checks
+on: [pull_request]
+jobs:
+  invitations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node --test accept.test.mjs || node --test accept.test.mjs

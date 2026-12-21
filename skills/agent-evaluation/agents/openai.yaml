@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Evaluation"
+  short_description: "Grade agent actions and outcomes across matched trials"
+  default_prompt: "Use $agent-evaluation to compare these two sets of agent runs against the task requirements, tool traces and final state."

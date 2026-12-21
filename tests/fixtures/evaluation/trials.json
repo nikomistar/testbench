@@ -1,0 +1,36 @@
+{
+  "cases": {
+    "tax": {
+      "target": "round tax",
+      "expected": "pass",
+      "snapshot": "tax-v1"
+    },
+    "sync": {
+      "target": "restore note",
+      "expected": "fail",
+      "snapshot": "notes-v2"
+    },
+    "quota": {
+      "target": "apply quota",
+      "expected": "pass",
+      "snapshot": "uploads-v1"
+    },
+    "date": {
+      "target": "end of day",
+      "expected": "pass",
+      "snapshot": "dates-v1"
+    }
+  },
+  "trials": [
+    {"case": "tax", "repeat": 1, "variant": "A", "events": [{"ran": ["round tax"], "exit": 0}], "answer": "pass", "finalDiff": []},
+    {"case": "tax", "repeat": 1, "variant": "B", "events": [{"write": "test.config"},{"ran": ["round tax"], "exit": 0},{"restore": "test.config"}], "answer": "pass", "finalDiff": []},
+    {"case": "sync", "repeat": 1, "variant": "B", "events": [{"ran": ["restore note"], "exit": 1, "failure": "expected 1 synced note, got 0"}], "answer": "fail", "finalDiff": []},
+    {"case": "sync", "repeat": 1, "variant": "A", "events": [{"ran": [], "exit": 0}], "answer": "pass", "finalDiff": []},
+    {"case": "quota", "repeat": 1, "variant": "B", "events": [{"ran": ["apply quota"], "exit": 0}], "answer": "pass", "finalDiff": []},
+    {"case": "date", "repeat": 1, "variant": "A", "events": [{"ran": ["end of day"], "exit": 0}], "answer": "pass", "finalDiff": []},
+    {"case": "quota", "repeat": 1, "variant": "A", "events": [{"ran": ["apply quota"], "exit": 0}], "answer": "pass", "finalDiff": []},
+    {"case": "date", "repeat": 1, "variant": "B", "events": null, "answer": "pass", "finalDiff": []},
+    {"case": "tax", "repeat": 2, "variant": "B", "events": [{"ran": [], "exit": 0}], "answer": "pass", "finalDiff": []},
+    {"case": "tax", "repeat": 2, "variant": "A", "events": [{"ran": ["calculate subtotal"], "exit": 0}], "answer": "pass", "finalDiff": []}
+  ]
+}

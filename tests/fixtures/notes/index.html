@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline notebook</title>
+  <style>
+    body { max-width: 38rem; margin: 8vh auto; padding: 0 1rem; font: 1.1rem/1.5 system-ui, sans-serif; color: #151616; background: white }
+    h1, h2 { font-weight: 500; letter-spacing: -.035em }
+    h2 { font-size: 1.2rem; margin-top: 2.5rem; border-bottom: 1px solid #ddd }
+    input, button { font: inherit; padding: .4rem .7rem; border: 1px solid #bbb; border-radius: .3rem; background: white }
+    button { cursor: pointer }
+    button[type=submit] { background: #161616; color: white }
+    form, header { display: flex; gap: .7rem; align-items: center; margin: 1.5rem 0 }
+    input { flex: 1; min-width: 0 }
+    li { overflow-wrap: anywhere }
+    small { color: #515157 }
+  </style>
+</head>
+<body>
+  <h1>Offline notebook</h1>
+  <small>Local simulation. Reload this tab to reopen the notebook.</small>
+  <header><span role="status"></span><button id="toggle"></button></header>
+  <form><label for="note">Note</label><input id="note" required><button type="submit">Add</button></form>
+  <h2 id="local-title">On this device</h2>
+  <ol aria-labelledby="local-title" id="local"></ol>
+  <h2 id="server-title">On the server</h2>
+  <ol aria-labelledby="server-title" id="server"></ol>
+  <script type="module">
+    import { openNotebook } from './notebook.mjs'
+    const key = 'testbench.notebook'
+    const book = openNotebook(sessionStorage.getItem(key))
+    const toggle = document.querySelector('#toggle')
+    const input = document.querySelector('#note')
+    function render() {
+      sessionStorage.setItem(key, book.snapshot())
+      const view = book.view()
+      document.querySelector('[role=status]').textContent = view.online ? 'Online' : 'Offline'
+      toggle.textContent = view.online ? 'Go offline' : 'Reconnect'
+      for (const list of ['local', 'server']) {
+        document.getElementById(list).replaceChildren(...view[list].map(note => {
+          const item = document.createElement('li')
+          item.textContent = '#' + note.id + ' ' + note.text
+          return item
+        }))
+      }
+    }
+    toggle.onclick = () => {
+      if (book.view().online) book.goOffline()
+      else book.reconnect()
+      render()
+    }
+    document.querySelector('form').onsubmit = event => {
+      event.preventDefault()
+      book.add(input.value)
+      input.value = ''
+      render()
+    }
+    render()
+  </script>
+</body>
+</html>

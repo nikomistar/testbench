@@ -5,26 +5,33 @@ description: Review an existing test suite, pull request or AI-generated tests f
 
 # Test quality audit
 
-Identify the most consequential behavior the suite could let break. Default to a read-only review. Implement changes only when requested.
+Identify the most consequential behavior the suite could let break. Keep the audit read-only. Separate any requested fixes from the original findings.
 
 ## Define the sample
 
-Read the project's instructions and the requested diff, tests and production entry points. For a whole repository, identify packages and runners first. Prioritize high-impact workflows, recent changes and tests that claim to protect them. State how you chose the sample and which areas remain unexamined.
+Read project instructions, the requested diff, tests and production entry points. Prioritize high-impact workflows, recent changes and the tests that claim to protect them. State how you chose the sample and what you left out.
 
-For each selected behavior, identify a requirement, prior incident or independently justified expectation. Follow the call through fixtures, mocks and helpers to the observable result. Search other test layers for protection before declaring a gap. Distinguish a weakness in one test from a gap across the reviewed suite.
+For a whole repository, map each package and runner to the CI jobs that invoke it. Follow scripts, reusable workflows, path and branch filters, discovery globs, exclusions, retries and allowed failures. Distinguish a job that exists, a job that runs the spec and a failure that actually blocks the change. Flag missing evidence when external jobs or branch rules are unavailable. Check other test layers before declaring a gap.
+
+Execute tests only when the request asks for or permits a run. A general question about trusting green tests calls for inspection. Follow the project's instructions about permitted suites and environments. Use trusted, narrowly selected commands and disposable data. Avoid automatic fixes, snapshot updates, live services and changes to the working tree. Where needed, run in an isolated copy. An audit alone never authorizes injecting a fault.
 
 ## Trace the evidence
 
-- **Execution.** Inspect test discovery, workspace filters, skipped or focused tests, conditional returns and async completion. When execution is in scope use a trusted local command and confirm the intended test names ran. A passing process with no relevant assertions leaves the claim unverified.
-- **Assertion strength.** State a specific wrong outcome and check whether the current assertions would reject it. Compare values, identities, ordering or side effects only as required. For example, `expect(fee).toBeGreaterThan(0)` accepts 599 cents where the agreed price is 499. An assertion about a mock's configured return may never reach the real calculation.
-- **Independence.** Look for expected values computed by the same helper, a stub replacing the decision under test, assertions inside callbacks that may never run, and snapshots that hide the important field. Confirm how the test behaves before flagging a technique as a defect.
-- **Reliability.** Check shared state, order dependence, retries, uncontrolled time and live dependencies. Compare isolated and grouped runs if relevant. Keep suspected flakiness separate from observed inconsistent outcomes.
-- **Maintenance.** Identify a harmless refactor that would break an implementation-specific expectation, or duplication that conceals a missing case. Internal interactions can be meaningful when they are part of the promised behavior.
+For each behavior, identify a requirement, prior incident or independent expectation. Follow the call through fixtures, mocks and helpers to its observable result.
 
-For JavaScript workspaces, inspect runner configuration, module aliases, shared setup and mock resets. Check that promise assertions actually finish before the test ends. Keep audit runs free of snapshot updates, automatic fixes, production edits and live data. Use isolated copies for commands that would rewrite tracked files.
+- **Execution.** Check skips, focused tests, conditionals and awaited assertions. Verify selected test names and relevant assertions actually ran when reporting a run. In JS workspaces inspect aliases, shared setup and mock resets.
+- **Assertion strength.** Name a specific wrong outcome the assertion accepts. A positive fee check accepts 599 cents where the price is 499. Look for unchecked identities, order, amounts or missing effects when the rule requires them.
+- **Rejections.** Trace the fixture through earlier guards. Verify that the named guard can be reached and that the check distinguishes its reason from an earlier failure. A generic error can hide an incomplete fixture.
+- **Independence.** Compare stand-ins with the real dependency's control flow. Does it return, throw, reject asynchronously or terminate the request? Check whether a mock bypasses the decision, whether the expected value comes from the same helper, or whether a callback assertion can be skipped. Explain which wrong outcome this permits.
+- **Reliability.** Trace factory and background writes to the connection, transaction, namespace and cleanup that own them. Look for writes outside rollback, shared state, order dependence, uncontrolled time, live dependencies and retries that mask failures. Separate suspected flakiness from observed inconsistent runs.
+- **Maintenance.** Name a harmless change that breaks an implementation-specific expectation or duplication that hides a missing case. Internal interactions may themselves be part of the promise.
 
 ## Deliver findings
 
-Lead with the highest-impact supported findings. For each give the affected behavior, file and line or test name, the current assertion, a concrete missed failure or false alarm, existing protection elsewhere, and the smallest useful improvement. Label the evidence as observed in a run or inferred by inspection. Describe a fault as hypothetical unless actually reproduced. A request for an audit alone does not authorize injecting faults.
+Lead with the few that matter most by consequence, likelihood and confidence. List the rest briefly. Cite the test and assertion or, for an absent test, the production path and rule. Give a concrete missed outcome, relevant protection elsewhere and the smallest useful improvement. Distinguish a weak test from a gap across the reviewed sample.
 
-Prioritize by consequence, likelihood and confidence. Avoid arbitrary scores, quotas and blanket coverage targets. Report commands and selections, limitations and any changed files. If no actionable issue is supported, say so and name the residual risks. When fixes are requested, make targeted changes and verify them separately from the original findings.
+Label each claim **observed in a run**, **inferred by inspection** or **reported by the project**. Cite prior issues or notes and flag already-known items separately from new observations. A project report can be stale. A passing baseline leaves the effect of a hypothetical change inferred.
+
+For a consequential inference, name one precise edit and predict how the current and improved assertions would behave. Offer a separate mutation run in a disposable copy, using `$mutation-testing` if available. Leave the edit unapplied during the audit. Where no edit is needed, name the missing evidence or focused check.
+
+Keep unresolved product decisions separate from defects. End with commands actually run, limits, remaining risks and files changed. If no actionable finding is supported, say so. Avoid arbitrary scores, quotas and blanket coverage targets.

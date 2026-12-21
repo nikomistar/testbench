@@ -1,0 +1,4 @@
+interface:
+  display_name: "Stateful Testing"
+  short_description: "Find and replay failures across sequences of user actions"
+  default_prompt: "Use $stateful-testing to model this workflow and find a short reproducible sequence that breaks a documented rule in a local fixture."

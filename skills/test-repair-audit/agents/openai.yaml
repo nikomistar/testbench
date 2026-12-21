@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Repair Audit"
+  short_description: "Check if a repaired test still detects the original fault"
+  default_prompt: "Use $test-repair-audit to assess the proposed test repair against the original requirement and report any lost protection without editing files."

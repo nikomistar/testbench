@@ -69,3 +69,39 @@ test('the fixture deliberately drops a zero on the client side only', async () =
   const invalid = () => ({ status: 422, body: '{"code":"INVALID_SPLIT"}' })
   await assert.rejects(getShares(invalid, 10, 0), { message: 'INVALID_SPLIT' })
 })
+
+test('all 420 small totals survive the client but 210 results lose recipients', async () => {
+  let checked = 0
+  let incomplete = 0
+  for (let cents = 0; cents <= 20; cents++) {
+    for (let people = 1; people <= 20; people++) {
+      const shares = await getShares(handle, cents, people)
+      assert.equal(shares.reduce((a, b) => a + b, 0), cents)
+      assert.equal(shares.length !== people, cents < people)
+      if (shares.length !== people) incomplete++
+      checked++
+    }
+  }
+  assert.equal(checked, 420)
+  assert.equal(incomplete, 210)
+})
+
+test('the client breaks the one-cent-per-person relation on 110 of 210 in-range pairs', async () => {
+  const addOne = shares => shares.map(share => share + 1)
+  let pairs = 0
+  let broken = 0
+  for (let people = 1; people <= 20; people++) {
+    for (let cents = 0; cents + people <= 20; cents++) {
+      assert.deepEqual(split(cents + people, people), addOne(split(cents, people)))
+      const before = await getShares(handle, cents, people)
+      const after = await getShares(handle, cents + people, people)
+      pairs++
+      if (before.length !== people || after.length !== people ||
+          before.some((value, index) => after[index] !== value + 1)) broken++
+    }
+  }
+  assert.equal(pairs, 210)
+  assert.equal(broken, 110)
+  assert.deepEqual(await getShares(handle, 1, 2), [1])
+  assert.deepEqual(await getShares(handle, 3, 2), [2, 1])
+})
