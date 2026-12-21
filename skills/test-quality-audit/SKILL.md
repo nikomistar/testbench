@@ -19,6 +19,9 @@ Execute tests only when the request asks for or permits a run. A general questio
 
 For each behavior, identify a requirement, prior incident or independent expectation. Follow the call through fixtures, mocks and helpers to its observable result.
 
+- **User promises.** Compare the written rule, user-facing wording and actual behavior on relevant paths, including delayed completion or cancellation. If they disagree, cite the conflict and ask which outcome is intended before prescribing an assertion.
+- **Enforcement.** When a screen disables or hides an action, trace the rule to the server or other layer responsible for enforcing it. Check shared guards and storage constraints before concluding a check is missing. Look for a test that verifies refusal and unchanged state at that layer.
+- **Related effects.** For a state change, follow required updates to related records and notifications, including background handlers. Check what the tests verify for each affected party. Distinguish scheduling work from completing it, and flag any part you could not inspect.
 - **Execution.** Check skips, focused tests, conditionals and awaited assertions. Verify selected test names and relevant assertions actually ran when reporting a run. In JS workspaces inspect aliases, shared setup and mock resets.
 - **Assertion strength.** Name a specific wrong outcome the assertion accepts. A positive fee check accepts 599 cents where the price is 499. Look for unchecked identities, order, amounts or missing effects when the rule requires them.
 - **Rejections.** Trace the fixture through earlier guards. Verify that the named guard can be reached and that the check distinguishes its reason from an earlier failure. A generic error can hide an incomplete fixture.
@@ -34,4 +37,4 @@ Label each claim **observed in a run**, **inferred by inspection** or **reported
 
 For a consequential inference, name one precise edit and predict how the current and improved assertions would behave. Offer a separate mutation run in a disposable copy, using `$mutation-testing` if available. Leave the edit unapplied during the audit. Where no edit is needed, name the missing evidence or focused check.
 
-Keep unresolved product decisions separate from defects. End with commands actually run, limits, remaining risks and files changed. If no actionable finding is supported, say so. Avoid arbitrary scores, quotas and blanket coverage targets.
+Distinguish a suspected defect in current behavior from a working rule that lacks a regression test. Keep unresolved product decisions separate from defects. End with commands actually run, limits, remaining risks and files changed. If no actionable finding is supported, say so. Avoid arbitrary scores, quotas and blanket coverage targets.
